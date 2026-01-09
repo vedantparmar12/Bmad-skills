@@ -1,0 +1,27 @@
+name: design
+version: 1.0.0
+description: |
+  BMad Design Skill - An AI-driven agile development methodology for comprehensive product design.
+  Uses specialized agents and structured workflows inspired by the BMAD-METHOD framework.
+
+  This skill guides you through:
+  - Project analysis and requirement discovery
+  - Product Requirements Document (PRD) creation
+  - UX/UI design and architecture planning
+  - Epic and story breakdown
+  - Implementation planning with scale-adaptive approach
+
+  Based on the BMAD-METHOD: Build More, Architect Dreams
+
+triggers:
+  - /design
+  - design
+
+author: BMAD-Inspired
+tags:
+  - product-design
+  - agile
+  - prd
+  - architecture
+  - planning
+  - ux-design
