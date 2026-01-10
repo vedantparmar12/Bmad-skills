@@ -1,0 +1,34 @@
+# BMad Design Configuration Example
+# Copy this file to your project as .bmad-design/config.yaml
+
+# Project Information
+project_name: "My Amazing Project"
+author: "Your Name"
+architect: "Tech Lead Name"
+
+# Dates (use "date:system-generated" for auto-generation)
+date: "date:system-generated"
+start_date: "date:system-generated"
+
+# Project Complexity (0-4)
+# 0: Simple bug fix (~5 min)
+# 1: Isolated feature (~15 min)
+# 2: Multi-component feature (~30 min)
+# 3: Cross-cutting system (~1-2 hours)
+# 4: Enterprise with compliance (~2+ hours)
+complexity_level: 2
+
+# Team Configuration
+team_size: 5
+sprint_duration: 2  # weeks
+
+# Output Configuration
+output_folder: ".bmad-design"
+
+# Optional: Override template paths
+# templates:
+#   prd: "custom-templates/prd.md"
+#   architecture: "custom-templates/architecture.md"
+
+# Optional: Custom variables for your templates
+# custom_variable_name: "custom_value"

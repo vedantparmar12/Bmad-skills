@@ -1,0 +1,73 @@
+# BMad Design Workflow Configuration
+# This defines the workflow metadata and variable resolution
+
+name: design
+description: |
+  BMad Design Skill - An AI-driven agile design methodology that guides you through
+  comprehensive product design using specialized agents and structured workflows.
+
+  Phases:
+  1. Analysis & Discovery
+  2. Planning & Requirements (PRD)
+  3. Design & Architecture
+  4. Implementation Planning
+
+version: 2.1.0
+
+# Configuration (BMAD-METHOD compatible)
+config_source: "{project-root}/.bmad-design/config.yaml"
+installed_path: "{project-root}/.bmad-design"
+
+# Instructions file
+instructions: "{installed_path}/instructions.xml"
+
+# Variables (using BMAD-METHOD {config_source}: pattern)
+output_folder: "{config_source}:output_folder"
+project_name: "{config_source}:project_name"
+author: "{config_source}:author"
+architect: "{config_source}:architect"
+complexity_level: "{config_source}:complexity_level"
+team_size: "{config_source}:team_size"
+sprint_duration: "{config_source}:sprint_duration"
+date: "system-generated"
+start_date: "system-generated"
+
+# Output paths
+outputs:
+  prd: "{output_folder}/planning-artifacts/prd.md"
+  architecture: "{output_folder}/planning-artifacts/architecture/system-architecture.md"
+  ux_design: "{output_folder}/planning-artifacts/ux-design/user-flows.md"
+  epics: "{output_folder}/planning-artifacts/epics-and-stories/epics.md"
+  stories: "{output_folder}/planning-artifacts/epics-and-stories/stories.md"
+  implementation_plan: "{output_folder}/implementation-artifacts/implementation-plan.md"
+  sprint_plan: "{output_folder}/implementation-artifacts/sprint-plan.md"
+  state: "{output_folder}/workflow-state.json"
+
+# Workflow metadata
+standalone: true
+scale_adaptive: true
+complexity_levels:
+  - level: 0
+    description: "Simple bug fix or small feature (~5 min)"
+    approach: "minimal"
+  - level: 1
+    description: "Isolated feature with clear requirements (~15 min)"
+    approach: "basic"
+  - level: 2
+    description: "Multi-component feature requiring integration (~30 min)"
+    approach: "standard"
+  - level: 3
+    description: "Cross-cutting feature affecting multiple systems (~1-2 hours)"
+    approach: "comprehensive"
+  - level: 4
+    description: "Enterprise system with compliance/governance needs (~2+ hours)"
+    approach: "enterprise"
+
+# Template mappings
+templates:
+  prd: "templates/prd-template.md"
+  architecture: "templates/architecture-template.md"
+  implementation: "templates/implementation-plan-template.md"
+  ux_flows: "templates/ux-flows-template.md"
+  epics: "templates/epics-template.md"
+  stories: "templates/stories-template.md"

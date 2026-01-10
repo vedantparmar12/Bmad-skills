@@ -1,0 +1,126 @@
+# BMad Design Module Configuration
+# Compatible with BMAD-METHOD framework installer
+
+module:
+  metadata:
+    name: "BMad Design"
+    code: "design"
+    version: "2.1.0"
+    description: "AI-driven agile design methodology for comprehensive product design"
+    author: "BMAD-Inspired"
+    license: "MIT"
+
+  installation:
+    type: "skill"
+    standalone: true
+    requires_config: true
+
+  configuration_prompts:
+    - variable: "project_name"
+      prompt: "What is your project name?"
+      type: "string"
+      default: "My Project"
+      required: true
+
+    - variable: "author"
+      prompt: "Who is the primary product owner/author?"
+      type: "string"
+      default: "Product Team"
+      required: true
+
+    - variable: "architect"
+      prompt: "Who is the technical architect/lead?"
+      type: "string"
+      default: "Tech Lead"
+      required: false
+
+    - variable: "output_folder"
+      prompt: "Where should design artifacts be saved?"
+      type: "path"
+      default: ".bmad-design"
+      required: true
+
+    - variable: "complexity_level"
+      prompt: "Default complexity level for projects (0-4)?"
+      type: "integer"
+      options:
+        - value: 0
+          label: "Level 0: Quick fix (~5 min)"
+        - value: 1
+          label: "Level 1: Basic feature (~15 min)"
+        - value: 2
+          label: "Level 2: Standard feature (~30 min)"
+        - value: 3
+          label: "Level 3: Complex system (~1-2 hours)"
+        - value: 4
+          label: "Level 4: Enterprise system (~2+ hours)"
+      default: 2
+      required: false
+
+    - variable: "team_size"
+      prompt: "Default team size?"
+      type: "integer"
+      default: 5
+      required: false
+
+    - variable: "sprint_duration"
+      prompt: "Sprint duration in weeks?"
+      type: "integer"
+      default: 2
+      required: false
+
+  directories:
+    - ".bmad-design"
+    - ".bmad-design/planning-artifacts"
+    - ".bmad-design/planning-artifacts/ux-design"
+    - ".bmad-design/planning-artifacts/architecture"
+    - ".bmad-design/planning-artifacts/epics-and-stories"
+    - ".bmad-design/implementation-artifacts"
+
+  files:
+    - source: "config.example.yaml"
+      destination: ".bmad-design/config.yaml"
+      template: true
+      variables:
+        - "project_name"
+        - "author"
+        - "architect"
+        - "output_folder"
+        - "complexity_level"
+        - "team_size"
+        - "sprint_duration"
+
+  workflows:
+    - name: "Design Workflow"
+      code: "design"
+      file: "workflow.yaml"
+      instructions: "instructions.xml"
+      description: "Complete product design workflow from discovery to implementation planning"
+      phases: 4
+      estimated_time: "30 min - 2+ hours (depends on complexity)"
+
+  agents:
+    - name: "Design Facilitator"
+      file: "design.agent.yaml"
+      description: "Product design agent for comprehensive design workflows"
+
+  dependencies: []
+
+  features:
+    - "4-phase design workflow (Discovery, PRD, Design, Planning)"
+    - "Scale-adaptive approach (Complexity levels 0-4)"
+    - "Progressive disclosure with checkpoints"
+    - "YOLO mode for auto-completion"
+    - "Comprehensive professional templates"
+    - "MoSCoW prioritization (Must, Should, Could, Won't)"
+    - "Epic and story breakdown"
+    - "Sprint planning and capacity management"
+
+  documentation:
+    readme: "README.md"
+    quickstart: "IMPLEMENTATION_COMPLETE.md"
+    architecture: "ARCHITECTURE.md"
+
+  support:
+    issues: "https://github.com/vedantparmar12/Bmad-skills/issues"
+    repository: "https://github.com/vedantparmar12/Bmad-skills"
