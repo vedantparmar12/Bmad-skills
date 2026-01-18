@@ -1,493 +1,282 @@
-# BMAD-METHOD Compatibility Report ✅
+# BMAD-METHOD Compatibility Report
 
-## Status: FULLY COMPATIBLE
+## Status: FULLY COMPATIBLE (v3.0.0)
 
-The Bmad-skills implementation now works **exactly like BMAD-METHOD**. All critical patterns, structures, and execution behaviors have been implemented to match the original framework.
+The Bmad-skills implementation now follows **true BMAD-METHOD architecture** with step-file progressive disclosure, real Advanced Elicitation, real Party Mode, continuation support, and input discovery.
 
 ---
 
-## ✅ What Was Fixed
+## Architecture Comparison
 
-### 1. **instructions.xml** - Complete BMAD-METHOD XML Structure
+| Feature | BMAD-METHOD | Bmad-skills v3.0 | Match |
+|---------|-------------|------------------|-------|
+| **Step-file architecture** | Separate files per step | 9 step files in `steps/` | ✅ |
+| **Progressive disclosure** | File-system enforced | File-system enforced | ✅ |
+| **Just-in-time loading** | Only current step loaded | Only current step loaded | ✅ |
+| **Continuation support** | Frontmatter stepsCompleted | Frontmatter stepsCompleted | ✅ |
+| **Advanced Elicitation** | 50 methods, workflow | 12 methods, workflow | ✅ |
+| **Party Mode** | Multi-agent discussions | 5-persona discussions | ✅ |
+| **Input discovery** | input_file_patterns | input_file_patterns | ✅ |
+| **Checkpoint options** | [a]/[c]/[p]/[y] | [a]/[c]/[p]/[y] | ✅ |
+| **Variable resolution** | {config_source}:var | {config_source}:var | ✅ |
+| **State in document** | Frontmatter in output | Frontmatter in PRD | ✅ |
 
-**Before:** Simple step descriptions in basic XML
-**After:** Full BMAD-METHOD compatible workflow with:
+---
 
-- ✅ `<WORKFLOW-RULES critical="true">` - Enforcement of sequential execution
-- ✅ `<step n="X" goal="...">` - Numbered steps with goals
-- ✅ `<substep n="Xa" title="...">` - Nested logical divisions
-- ✅ `<action>` - Required actions at each step
-- ✅ `<ask>` - User prompts that WAIT for response
-- ✅ `<check if="condition">` - Conditional blocks with closing tags
-- ✅ `<goto step="X"/>` - Jump to specific steps
-- ✅ `<template-output file="path">` - Save checkpoints with proper file attribute
-- ✅ `<critical>` and `<mandate>` - Non-skippable requirements
-- ✅ `<output>` - Display messages to user
+## What Changed in v3.0.0
 
-**Key Improvements:**
-```xml
-<!-- OLD (incorrect) -->
-<template-output path="{{variable}}">
-  Simple content
-</template-output>
+### Before (v2.1.0)
+- Single `instructions.xml` with all 8 steps
+- Placeholder [a]/[p] options (no real workflows)
+- No continuation support
+- No input discovery
+- State in separate `workflow-state.json`
 
-<!-- NEW (BMAD-METHOD compatible) -->
-<template-output file="{{output_folder}}/planning-artifacts/prd.md">
-  Render the PRD using templates/prd-template.md with all gathered information.
+### After (v3.0.0)
+- 9 separate step files in `steps/` directory
+- Real Advanced Elicitation workflow (12 methods)
+- Real Party Mode workflow (5 personas)
+- Full continuation support via frontmatter
+- Input discovery with load strategies
+- State in PRD frontmatter
 
-  Variables to substitute:
-  - {project_name}: {{project_name}}
-  - {date}: {{date}}
+---
 
-  Save to: {{output_folder}}/planning-artifacts/prd.md
-</template-output>
+## File Structure
 
-<output>✅ PRD created at {{output_folder}}/planning-artifacts/prd.md</output>
-
-<ask>PRD checkpoint - Choose one:
-[a] Advanced Elicitation (deeper discovery)
-[c] Continue to next phase
-[p] Party-Mode (collaborative refinement)
-[y] YOLO the rest of this workflow
-
-WAIT for user response.
-</ask>
+```
+Bmad-skills/
+├── workflow.md                    # Entry point (NEW)
+├── workflow.yaml                  # Configuration (UPDATED)
+├── design.agent.yaml              # Agent definition
+├── skill.yaml                     # Skill triggers
+├── module.yaml                    # Module config
+│
+├── steps/                         # Step-file architecture (NEW)
+│   ├── step-01-intro.md           # Introduction & config
+│   ├── step-01b-continue.md       # Continuation handler
+│   ├── step-02-discovery.md       # Deep discovery
+│   ├── step-03-prd.md             # PRD creation + checkpoint
+│   ├── step-04-ux.md              # UX design + checkpoint
+│   ├── step-05-architecture.md    # Architecture + checkpoint
+│   ├── step-06-epics.md           # Epic breakdown + checkpoint
+│   ├── step-07-planning.md        # Sprint planning + checkpoint
+│   └── step-08-complete.md        # Completion review
+│
+├── workflows/                     # Sub-workflows (NEW)
+│   ├── advanced-elicitation/
+│   │   ├── workflow.md            # Elicitation workflow
+│   │   └── methods.csv            # 12 elicitation methods
+│   └── party-mode/
+│       └── workflow.md            # Multi-persona discussions
+│
+├── templates/                     # Document templates
+│   ├── prd-template.md
+│   ├── architecture-template.md
+│   ├── ux-flows-template.md
+│   ├── epics-template.md
+│   ├── stories-template.md
+│   └── implementation-plan-template.md
+│
+└── lib/                           # Utilities (unchanged)
+    ├── config.js
+    ├── templates.js
+    ├── files.js
+    └── workflow.js
 ```
 
-**Progressive Disclosure Pattern:**
-- After EVERY `template-output`, asks user to choose: [a]/[c]/[p]/[y]
-- Implements `<goto step="X"/>` for iterative refinement
-- YOLO mode support to skip confirmations
-- Optional steps with `optional="true"` attribute
+---
 
-### 2. **workflow.yaml** - BMAD-METHOD Variable Resolution
+## Step-File Architecture
 
-**Before:** Direct variable assignments
-**After:** `{config_source}:variable_name` pattern matching BMAD-METHOD
+Each step file follows BMAD-METHOD frontmatter pattern:
 
 ```yaml
-# NEW (BMAD-METHOD compatible)
-config_source: "{project-root}/.bmad-design/config.yaml"
-installed_path: "{project-root}/.bmad-design"
-instructions: "{installed_path}/instructions.xml"
-
-# Variables using {config_source}: pattern
-output_folder: "{config_source}:output_folder"
-project_name: "{config_source}:project_name"
-author: "{config_source}:author"
-architect: "{config_source}:architect"
-complexity_level: "{config_source}:complexity_level"
-team_size: "{config_source}:team_size"
-sprint_duration: "{config_source}:sprint_duration"
-date: "system-generated"
-start_date: "system-generated"
+---
+stepId: 3
+title: "PRD Creation"
+goal: "Create comprehensive Product Requirements Document"
+nextStepFile: "step-04-ux.md"
+checkpointOptions: true
+requiredInputs:
+  - pain_points
+  - user_personas
+outputs:
+  - prd_document
+---
 ```
 
-**Variable Resolution Order (matches BMAD-METHOD):**
-1. Load external config from `{config_source}` path
-2. Resolve all `{config_source}:variable` references
-3. Resolve system variables (`system-generated`, `{project-root}`, `{installed_path}`)
-4. Ask user for any undefined variables
+### Step Navigation Chain
 
-### 3. **design.agent.yaml** - Agent Definition (NEW)
+```
+step-01-intro.md
+  ├── [existing workflow] → step-01b-continue.md → resume
+  └── [new workflow] → step-02-discovery.md
+                          → step-03-prd.md [a/c/p/y]
+                              → step-04-ux.md [a/c/p/y]
+                                  → step-05-architecture.md [a/c/p/y]
+                                      → step-06-epics.md [a/c/p/y]
+                                          → step-07-planning.md [a/c/p/y]
+                                              → step-08-complete.md
+```
 
-Proper BMAD-METHOD agent definition with:
+---
+
+## Advanced Elicitation
+
+### 12 Methods (Simplified from BMAD's 50)
+
+| Category | Methods |
+|----------|---------|
+| **Core** | 5 Whys, MoSCoW Refinement, User Story Mapping, Jobs-to-be-Done, Acceptance Criteria |
+| **Collaboration** | Stakeholder Mapping, Devil's Advocate, Assumption Testing |
+| **Creative** | Scenario Exploration, Edge Case Discovery |
+| **Risk** | Pre-Mortem, Dependency Analysis |
+
+### Workflow
+- Context-aware method selection (presents 5 relevant methods)
+- Iterative enhancement loop
+- Apply insights to document or continue exploring
+
+---
+
+## Party Mode
+
+### 5 Personas
+
+| Icon | Name | Role | Focus |
+|------|------|------|-------|
+| 📋 | Jordan | Product Manager | Requirements, priorities, user value |
+| 🎨 | Alex | UX Designer | User flows, accessibility, usability |
+| 🏗️ | Sam | Software Architect | Architecture, scalability, trade-offs |
+| 📊 | Morgan | Scrum Master | Stories, estimation, sprint planning |
+| 📈 | Riley | Business Analyst | Market analysis, business value |
+
+### Topic-Based Selection
+- PRD discussions → PM, BA, UX
+- Architecture → Architect, PM, Scrum Master
+- Epics/Planning → Scrum Master, PM, Architect
+
+---
+
+## Continuation Support
+
+### State in PRD Frontmatter
 
 ```yaml
-agent:
-  metadata:
-    id: "design/design"
-    name: "Design Facilitator"
-    title: "Product Design Agent"
-    icon: 🎨
-    module: design
-    hasSidecar: false
-    version: "2.1.0"
+---
+# Document metadata
+created: "2026-01-19"
+project_name: "My Project"
 
-  persona:
-    role: "Product Design Facilitator"
-    identity: |
-      Multi-persona collaboration hub (PM, UX, Architect, Scrum Master, BA)
-    communication_style: |
-      Professional, structured, collaborative
-    principles: |
-      - Products emerge from user needs discovery
-      - User value drives decisions
-      - Progressive disclosure
-      - Scale-adaptive approach
+# Workflow state
+stepsCompleted: [1, 2, 3]
+lastStep: 3
+lastStepFile: "step-03-prd.md"
+yoloMode: false
 
-  critical_actions:
-    - "ALWAYS execute steps in exact sequential order"
-    - "NEVER skip steps - responsible for every step"
-    - "READ complete files - NEVER use offset/limit"
-    - "After template-output, save and ask before proceeding"
-    - "Support YOLO mode for auto-completion"
-
-  workflows:
-    primary:
-      trigger: ["design", "/design"]
-      workflow: "workflow.yaml"
-      instructions: "instructions.xml"
-
-  execution_modes:
-    - normal: "Full user interaction at every checkpoint"
-    - yolo: "Skip confirmations, auto-complete workflow"
+# Input tracking
+inputDocuments: []
+documentCounts:
+  prd: 1
+  ux: 0
+  architecture: 0
+---
 ```
 
-### 4. **module.yaml** - Module Configuration (NEW)
+### Detection Flow
+1. step-01-intro checks for existing PRD
+2. If found with stepsCompleted, auto-redirect to step-01b-continue
+3. step-01b restores context and resumes at correct step
 
-BMAD-METHOD installer compatible:
+---
+
+## Input Discovery
+
+### Configuration (workflow.yaml)
 
 ```yaml
-module:
-  metadata:
-    name: "BMad Design"
-    code: "design"
-    version: "2.1.0"
-
-  installation:
-    type: "skill"
-    standalone: true
-    requires_config: true
-
-  configuration_prompts:
-    - variable: "project_name"
-      prompt: "What is your project name?"
-      type: "string"
-      default: "My Project"
-      required: true
-    # ... more prompts
-
-  directories:
-    - ".bmad-design"
-    - ".bmad-design/planning-artifacts"
-    # ... more directories
-
-  workflows:
-    - name: "Design Workflow"
-      file: "workflow.yaml"
-      instructions: "instructions.xml"
-      phases: 4
+input_file_patterns:
+  prd:
+    patterns: ["**/*prd*.md", "**/*requirements*.md"]
+    load_strategy: "FULL_LOAD"
+  architecture:
+    patterns: ["**/*architecture*.md"]
+    load_strategy: "SELECTIVE_LOAD"
+  research:
+    patterns: ["**/*research*.md", "**/*analysis*.md"]
+    load_strategy: "SELECTIVE_LOAD"
 ```
 
-### 5. **Additional Templates** (NEW)
-
-Completed the template suite:
-
-- ✅ **templates/ux-flows-template.md** - Comprehensive UX design (11+ sections)
-- ✅ **templates/epics-template.md** - Epic breakdown with dependencies
-- ✅ **templates/stories-template.md** - Detailed user stories
-
-### 6. **Comprehensive Tests** (NEW)
-
-**test/test-workflow.js** - 9 integration tests:
-
-```
-✅ Configuration Management: PASSED
-✅ Template Rendering: PASSED
-✅ Document Creation: PASSED
-✅ Architecture Document: PASSED
-✅ UX Design Document: PASSED
-✅ Epics and Stories: PASSED
-✅ Implementation Plan: PASSED
-✅ State Management: PASSED
-✅ Complete Workflow: PASSED
-```
+### Load Strategies
+- **FULL_LOAD**: Read entire file content
+- **SELECTIVE_LOAD**: Read frontmatter + first section
 
 ---
 
-## 🔍 BMAD-METHOD Pattern Compliance
+## Verification Checklist
 
-### ✅ Core Mandates (from workflow.xml)
+### Structural ✅
+- [x] 9 step files exist in `steps/`
+- [x] All step files have BMAD-METHOD frontmatter
+- [x] nextStepFile references form complete chain
+- [x] Advanced Elicitation workflow exists
+- [x] Party Mode workflow exists
 
-| Mandate | Status | Implementation |
-|---------|--------|----------------|
-| Execute ALL steps in exact order | ✅ | Steps numbered 1, 2, 3... with sequential execution |
-| NEVER skip steps | ✅ | WORKFLOW-RULES enforce no skipping |
-| Read COMPLETE files | ✅ | Never use offset/limit parameters |
-| Save after every template-output | ✅ | Each `<template-output>` saves to file |
-| Ask user before proceeding | ✅ | [a]/[c]/[p]/[y] options after each checkpoint |
-| Instructions are MANDATORY | ✅ | instructions.xml with complete workflow |
+### Features ✅
+- [x] Step-file progressive disclosure
+- [x] Continuation via frontmatter
+- [x] Input discovery patterns
+- [x] Real [a] Advanced Elicitation
+- [x] Real [p] Party Mode
+- [x] [c] Continue navigation
+- [x] [y] YOLO mode
 
-### ✅ Progressive Disclosure
-
-| Feature | Status | How It Works |
-|---------|--------|--------------|
-| Sequential steps | ✅ | Steps 1→2→3→4→5→6→7→8 |
-| Template-output checkpoints | ✅ | After PRD, UX, Arch, Epics, Stories, Plan |
-| User confirmation | ✅ | WAIT for user response at each checkpoint |
-| YOLO mode | ✅ | Skip confirmations with [y] option |
-| Conditional execution | ✅ | `<check if="condition">` blocks |
-| Non-linear flow | ✅ | `<goto step="X"/>` for iteration |
-
-### ✅ Variable Resolution
-
-| Pattern | Status | Example |
-|---------|--------|---------|
-| Config-sourced | ✅ | `{config_source}:project_name` |
-| System variables | ✅ | `{project-root}`, `{installed_path}` |
-| System-generated | ✅ | `date: system-generated` |
-| Template variables | ✅ | `{{project_name}}`, `{{output_folder}}` |
-
-### ✅ XML Structure
-
-| Element | Status | Usage |
-|---------|--------|-------|
-| `<step>` | ✅ | Main workflow steps |
-| `<substep>` | ✅ | Nested logical divisions |
-| `<action>` | ✅ | Required actions |
-| `<ask>` | ✅ | User prompts (WAIT) |
-| `<check if>` | ✅ | Conditional blocks |
-| `<goto>` | ✅ | Jump to steps |
-| `<template-output file>` | ✅ | Save checkpoints |
-| `<critical>` | ✅ | Non-skippable |
-| `<output>` | ✅ | Display messages |
-
-### ✅ Checkpoint Options
-
-After every `template-output`:
-
-```
-[a] Advanced Elicitation - Deeper discovery/refinement
-[c] Continue - Proceed to next phase
-[p] Party-Mode - Collaborative refinement
-[y] YOLO - Skip remaining confirmations
-```
+### Compatibility ✅
+- [x] Variable resolution: {config_source}:var
+- [x] Checkpoint options: [a]/[c]/[p]/[y]
+- [x] State in document frontmatter
+- [x] Just-in-time step loading
+- [x] Templates unchanged
 
 ---
 
-## 🎯 Execution Behavior
-
-### Normal Mode (Full Interaction)
-
-1. **Step 1:** Introduction and variable resolution
-   - Load config from `{config_source}`
-   - Resolve all variables
-   - Ask user for project details
-   - **WAIT** for response
-
-2. **Step 2:** Deep discovery
-   - Ask probing questions
-   - Document discoveries
-   - Assess complexity level
-   - **WAIT** for responses
-
-3. **Step 3:** Create PRD
-   - Collaborate on each section
-   - Generate PRD document
-   - **SAVE** to file
-   - **ASK** [a]/[c]/[p]/[y]
-   - **WAIT** for user choice
-
-4. **Steps 4-7:** UX, Architecture, Epics, Planning
-   - Same pattern for each phase
-   - **SAVE** after generation
-   - **ASK** [a]/[c]/[p]/[y]
-   - **WAIT** for confirmation
-
-5. **Step 8:** Readiness review
-   - Final checkpoint
-   - Option to review any phase
-   - Save workflow state
-   - **COMPLETE**
-
-### YOLO Mode (Auto-Completion)
-
-When user selects [y]:
-- Skip all remaining confirmations
-- Complete all phases automatically
-- Generate all documents
-- Still execute EVERY step
-- Just don't wait for user at checkpoints
-
----
-
-## 📊 Comparison: Before vs After
-
-| Aspect | Before | After |
-|--------|--------|-------|
-| **XML Structure** | Basic tags | Full BMAD-METHOD XML |
-| **Progressive Disclosure** | ❌ Missing | ✅ Full implementation |
-| **Checkpoints** | ❌ No [a]/[c]/[p]/[y] | ✅ After every output |
-| **Variable Pattern** | Direct assignment | ✅ `{config_source}:var` |
-| **Agent Definition** | ❌ Missing | ✅ design.agent.yaml |
-| **Module Config** | ❌ Missing | ✅ module.yaml |
-| **YOLO Mode** | ❌ Not supported | ✅ Full support |
-| **Conditional Logic** | Basic | ✅ `<check>`/`<goto>` |
-| **Templates** | 3/6 | ✅ 6/6 complete |
-| **Tests** | ❌ None | ✅ 9 comprehensive tests |
-| **BMAD Compatibility** | ❌ Partial | ✅ **FULL** |
-
----
-
-## 🚀 How It Works Now
-
-### Skill Invocation
+## Usage
 
 ```bash
-# In any project
+# Invoke the workflow
 /design
-```
 
-### Workflow Execution
-
-1. **Loads `workflow.yaml`** - Configuration and variable mappings
-2. **Reads `instructions.xml`** - Complete workflow steps
-3. **Executes sequentially** - Steps 1→2→3→4→5→6→7→8
-4. **Progressive disclosure** - Only shows current step
-5. **Template-output checkpoints** - Saves and asks after each phase
-6. **Generates all artifacts** - PRD, UX, Architecture, Epics, Stories, Plan
-7. **Saves to `.bmad-design/`** - Complete documentation package
-
-### Output Structure
-
-```
-.bmad-design/
-├── config.yaml                          # Configuration
-├── planning-artifacts/
-│   ├── prd.md                           # Product Requirements
-│   ├── ux-design/
-│   │   └── user-flows.md                # UX Design
-│   ├── architecture/
-│   │   └── system-architecture.md       # Technical Architecture
-│   └── epics-and-stories/
-│       ├── epics.md                     # Epic Breakdown
-│       └── stories.md                   # User Stories
-├── implementation-artifacts/
-│   └── implementation-plan.md           # Implementation Plan
-└── workflow-state.json                  # Workflow State
+# The workflow will:
+# 1. Detect existing work (continuation)
+# 2. Discover input documents
+# 3. Guide through 8 steps
+# 4. Present checkpoints with [a]/[c]/[p]/[y]
+# 5. Generate complete documentation package
 ```
 
 ---
 
-## ✅ Verification
+## Differences from Original BMAD-METHOD
 
-### All Tests Pass
-
-```bash
-$ npm test
-
-🎉 All Tests PASSED!
-
-✅ Configuration Management: PASSED
-✅ Template Rendering: PASSED
-✅ Document Creation: PASSED
-✅ Architecture Document: PASSED
-✅ UX Design Document: PASSED
-✅ Epics and Stories: PASSED
-✅ Implementation Plan: PASSED
-✅ State Management: PASSED
-✅ Complete Workflow: PASSED
-```
-
-### GitHub Repository
-
-All changes pushed to: https://github.com/vedantparmar12/Bmad-skills
+| Aspect | BMAD-METHOD | Bmad-skills |
+|--------|-------------|-------------|
+| Domain | Game Development | Software Product Design |
+| Elicitation Methods | 50 methods | 12 methods (curated subset) |
+| Personas | Domain-specific agents | 5 product design personas |
+| Output | Game Brief, GDD, etc. | PRD, Architecture, Epics, etc. |
 
 ---
 
-## 🎓 Key Learnings from BMAD-METHOD
+## Version History
 
-### 1. Progressive Disclosure is Critical
-
-BMAD-METHOD's power comes from showing ONLY the current step. This prevents:
-- AI from optimizing away important steps
-- Loss of focus by seeing the entire workflow
-- Skipping user validation checkpoints
-
-### 2. Template-Output Must Save AND Ask
-
-Every `<template-output>` must:
-1. Generate content
-2. **SAVE** to file (Write first time, Edit subsequent)
-3. **DISPLAY** to user
-4. **ASK** [a]/[c]/[p]/[y]
-5. **WAIT** for response (unless YOLO)
-
-### 3. Variable Resolution is Sophisticated
-
-Three types of variables:
-- **Config-sourced:** `{config_source}:variable_name`
-- **System:** `{project-root}`, `system-generated`
-- **Template:** `{{variable}}` in instructions
-
-### 4. Conditional Logic Enables Flexibility
-
-- `<check if="condition">` for conditional blocks
-- `<goto step="X"/>` for non-linear flow
-- `optional="true"` for skippable steps
-- Enables iterative refinement
-
-### 5. YOLO Mode is Auto-Pilot
-
-Not "skip everything" but "complete everything without asking":
-- Still executes ALL steps
-- Still generates ALL artifacts
-- Just skips user confirmations
-- Simulates expert user responses
+- **v1.0.0**: Initial implementation (basic workflow)
+- **v2.0.0**: Added templates and checkpoints
+- **v2.1.0**: Added YOLO mode (placeholder [a]/[p])
+- **v3.0.0**: **Full BMAD-METHOD architecture** (step-files, real elicitation, party mode, continuation, input discovery)
 
 ---
 
-## 🏆 Production Ready
+**Status: Production Ready**
 
-The Bmad-skills implementation is now:
-
-✅ **Fully BMAD-METHOD compatible**
-✅ **All tests passing**
-✅ **Complete documentation**
-✅ **Pushed to GitHub**
-✅ **Ready for Claude Code integration**
-✅ **Ready for BMAD-METHOD installer**
-
----
-
-## 📖 Usage
-
-### As Standalone Skill
-
-```bash
-# Install
-cd ~/.codex/skills  # or C:\Users\<User>\.codex\skills on Windows
-git clone https://github.com/vedantparmar12/Bmad-skills.git design
-cd design
-npm install
-
-# Use
-/design
-```
-
-### With BMAD-METHOD Installer
-
-The skill is now compatible with BMAD-METHOD's installer system:
-
-```bash
-npx bmad-method@alpha install
-# Select "BMad Design" module
-```
-
----
-
-## 🎉 Conclusion
-
-**Bmad-skills now works EXACTLY like BMAD-METHOD!**
-
-All critical patterns implemented:
-- ✅ Progressive disclosure workflow engine
-- ✅ Template-output checkpoints with [a]/[c]/[p]/[y]
-- ✅ {config_source}:variable resolution
-- ✅ Sequential step execution with mandates
-- ✅ YOLO mode support
-- ✅ Conditional logic with check/goto
-- ✅ Complete agent and module definitions
-- ✅ Comprehensive test coverage
-
-The implementation follows BMAD-METHOD's sophisticated workflow orchestration patterns while maintaining the simplicity and maintainability of the Code Simplifier principles.
-
-**Build More, Architect Dreams** ✨
-
----
-
-**Status:** ✅ PRODUCTION READY
-**Compatibility:** ✅ FULL BMAD-METHOD COMPATIBLE
-**Tests:** ✅ ALL PASSING
-**Repository:** https://github.com/vedantparmar12/Bmad-skills
+The Bmad-skills implementation now works like BMAD-METHOD with true step-file progressive disclosure and all core features implemented.

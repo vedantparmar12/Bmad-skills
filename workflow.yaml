@@ -1,5 +1,5 @@
 # BMad Design Workflow Configuration
-# This defines the workflow metadata and variable resolution
+# BMAD-METHOD Compatible Step-File Architecture
 
 name: design
 description: |
@@ -12,14 +12,16 @@ description: |
   3. Design & Architecture
   4. Implementation Planning
 
-version: 2.1.0
+version: 3.0.0
 
 # Configuration (BMAD-METHOD compatible)
 config_source: "{project-root}/.bmad-design/config.yaml"
 installed_path: "{project-root}/.bmad-design"
 
-# Instructions file
-instructions: "{installed_path}/instructions.xml"
+# Step-file architecture (BMAD-METHOD pattern)
+entry_point: "workflow.md"
+steps_directory: "steps/"
+workflows_directory: "workflows/"
 
 # Variables (using BMAD-METHOD {config_source}: pattern)
 output_folder: "{config_source}:output_folder"
@@ -32,6 +34,54 @@ sprint_duration: "{config_source}:sprint_duration"
 date: "system-generated"
 start_date: "system-generated"
 
+# Input Discovery (BMAD-METHOD pattern)
+input_discovery:
+  enabled: true
+
+  input_file_patterns:
+    prd:
+      description: "Existing PRD or requirements documents"
+      patterns:
+        - "**/*prd*.md"
+        - "**/*requirements*.md"
+        - "**/PRD.md"
+        - ".bmad-design/planning-artifacts/prd.md"
+      load_strategy: "FULL_LOAD"
+
+    architecture:
+      description: "Existing architecture documents"
+      patterns:
+        - "**/*architecture*.md"
+        - "**/*arch*.md"
+        - "**/ARCHITECTURE.md"
+        - ".bmad-design/planning-artifacts/architecture/*.md"
+      load_strategy: "SELECTIVE_LOAD"
+
+    ux:
+      description: "UX design documents"
+      patterns:
+        - "**/*ux*.md"
+        - "**/*user-flow*.md"
+        - "**/*wireframe*.md"
+        - ".bmad-design/planning-artifacts/ux-design/*.md"
+      load_strategy: "SELECTIVE_LOAD"
+
+    research:
+      description: "Research and analysis documents"
+      patterns:
+        - "**/*research*.md"
+        - "**/*analysis*.md"
+        - "**/*market*.md"
+      load_strategy: "SELECTIVE_LOAD"
+
+    notes:
+      description: "Design notes and brainstorming"
+      patterns:
+        - "**/*notes*.md"
+        - "**/*design*.md"
+        - "**/*brainstorm*.md"
+      load_strategy: "SELECTIVE_LOAD"
+
 # Output paths
 outputs:
   prd: "{output_folder}/planning-artifacts/prd.md"
@@ -41,27 +91,77 @@ outputs:
   stories: "{output_folder}/planning-artifacts/epics-and-stories/stories.md"
   implementation_plan: "{output_folder}/implementation-artifacts/implementation-plan.md"
   sprint_plan: "{output_folder}/implementation-artifacts/sprint-plan.md"
-  state: "{output_folder}/workflow-state.json"
 
 # Workflow metadata
 standalone: true
 scale_adaptive: true
+
 complexity_levels:
   - level: 0
-    description: "Simple bug fix or small feature (~5 min)"
+    description: "Simple bug fix or small feature"
     approach: "minimal"
   - level: 1
-    description: "Isolated feature with clear requirements (~15 min)"
+    description: "Isolated feature with clear requirements"
     approach: "basic"
   - level: 2
-    description: "Multi-component feature requiring integration (~30 min)"
+    description: "Multi-component feature requiring integration"
     approach: "standard"
   - level: 3
-    description: "Cross-cutting feature affecting multiple systems (~1-2 hours)"
+    description: "Cross-cutting feature affecting multiple systems"
     approach: "comprehensive"
   - level: 4
-    description: "Enterprise system with compliance/governance needs (~2+ hours)"
+    description: "Enterprise system with compliance/governance needs"
     approach: "enterprise"
+
+# Step file definitions
+steps:
+  - id: 1
+    file: "steps/step-01-intro.md"
+    title: "Introduction and Configuration"
+    checkpoint: false
+  - id: "1b"
+    file: "steps/step-01b-continue.md"
+    title: "Continue Existing Workflow"
+    checkpoint: false
+  - id: 2
+    file: "steps/step-02-discovery.md"
+    title: "Deep Discovery"
+    checkpoint: false
+  - id: 3
+    file: "steps/step-03-prd.md"
+    title: "PRD Creation"
+    checkpoint: true
+  - id: 4
+    file: "steps/step-04-ux.md"
+    title: "UX Design"
+    checkpoint: true
+    optional: true
+  - id: 5
+    file: "steps/step-05-architecture.md"
+    title: "Technical Architecture"
+    checkpoint: true
+  - id: 6
+    file: "steps/step-06-epics.md"
+    title: "Epic & Story Breakdown"
+    checkpoint: true
+  - id: 7
+    file: "steps/step-07-planning.md"
+    title: "Implementation Planning"
+    checkpoint: true
+  - id: 8
+    file: "steps/step-08-complete.md"
+    title: "Completion Review"
+    checkpoint: false
+
+# Workflow definitions
+workflows:
+  advanced_elicitation:
+    file: "workflows/advanced-elicitation/workflow.md"
+    methods_file: "workflows/advanced-elicitation/methods.csv"
+    description: "Deep requirements discovery using structured methods"
+  party_mode:
+    file: "workflows/party-mode/workflow.md"
+    description: "Multi-persona collaborative refinement"
 
 # Template mappings
 templates:
@@ -71,3 +171,20 @@ templates:
   ux_flows: "templates/ux-flows-template.md"
   epics: "templates/epics-template.md"
   stories: "templates/stories-template.md"
+
+# Checkpoint options (shown at steps with checkpoint: true)
+checkpoint_options:
+  - key: "a"
+    label: "Advanced Elicitation"
+    description: "Apply structured methods to deepen requirements"
+    workflow: "advanced_elicitation"
+  - key: "c"
+    label: "Continue"
+    description: "Save and proceed to next step"
+  - key: "p"
+    label: "Party Mode"
+    description: "Get multi-persona perspectives"
+    workflow: "party_mode"
+  - key: "y"
+    label: "YOLO"
+    description: "Auto-complete remaining workflow"
